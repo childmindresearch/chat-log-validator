@@ -167,7 +167,7 @@ async function scanArchive(input: File, blob: Blob, depth: number): Promise<Read
 
   let zip: JSZip;
   try {
-    zip = await JSZip.loadAsync(await blob.arrayBuffer());
+    zip = await JSZip.loadAsync(blob);
   } catch {
     return depth === 0 ? failed("invalid_zip_file") : empty("invalid_nested_archive");
   }
