@@ -118,11 +118,11 @@ export const ChatGPTMappingSchema = z.record(
 export type ChatGPTMapping = z.infer<typeof ChatGPTMappingSchema>;
 
 export const ChatGPTConversationSchema = z.looseObject({
-  id: z.uuid(),
+  id: z.uuid().nullish(),
   title: z.string().nullish(),
-  create_time: z.number(),
-  update_time: z.number(),
-  mapping: ChatGPTMappingSchema,
+  create_time: z.number().nullish(),
+  update_time: z.number().nullish(),
+  mapping: ChatGPTMappingSchema.nullish(),
 });
 
 export type ChatGPTConversation = z.infer<typeof ChatGPTConversationSchema>;
@@ -194,7 +194,7 @@ export type BaseGeminiPrompt = z.infer<typeof BaseGeminiPromptSchema>;
 export const GeminiPromptSchema = z.looseObject({
   header: z.string(),
   title: z.string(),
-  time: z.iso.datetime(),
+  time: z.iso.datetime().optional(),
   products: z.array(z.string()),
   activityControls: z.array(z.string()),
   safeHtmlItem: z.array(GeminiSafeHtmlItemSchema).optional(),

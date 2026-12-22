@@ -30,8 +30,14 @@ export function truncateChatGPTChatLog(
   const content = R.pipe(
     data.content,
     R.map((conversation) => {
+      const maybeMapping = conversation.mapping;
+
+      if (R.isNullish(maybeMapping)) {
+        return conversation;
+      }
+
       const mapping = Object.fromEntries(
-        Object.entries(conversation.mapping).filter(([_, entry]) => {
+        Object.entries(maybeMapping).filter(([_, entry]) => {
           if (!entry.message?.create_time) {
             return true;
           }
@@ -42,13 +48,19 @@ export function truncateChatGPTChatLog(
 
       return { ...conversation, mapping };
     }),
-    R.filter((conversation) =>
-      Object.values(conversation.mapping).some(
+    R.filter((conversation) => {
+      const maybeMapping = conversation.mapping;
+
+      if (R.isNullish(maybeMapping)) {
+        return false;
+      }
+
+      return Object.values(maybeMapping).some(
         (entry) =>
           entry.message?.create_time &&
           isAfter(new Date(entry.message.create_time * 1000), expiresAt),
-      ),
-    ),
+      );
+    }),
   );
 
   return { ...data, content };
@@ -83,7 +95,7 @@ export function truncateGeminiChatLog(
 ): ValidDataT<"gemini"> {
   const content = R.pipe(
     data.content,
-    R.filter((prompt) => isAfter(new Date(prompt.time), expiresAt)),
+    R.filter((prompt) => R.isDefined(prompt.time) && isAfter(new Date(prompt.time), expiresAt)),
   );
 
   return { ...data, content };
